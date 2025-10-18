@@ -71,5 +71,66 @@ Install GLAD on Alpine Linux:
 > [!NOTE]
 > Install `mesa-utils` if you want to use the `glxinfo` command.
 
+## Graphics pipeline
 
+In OpenGL everything is in 3D space, but the screen or window is a 2D array of pixels so a large part of OpenGL's work is about transforming all 3D coordinates to 2D pixels that fit on your screen.
+The process of transforming 3D coordinates to 2D pixels is managed by the **graphics pipeline**.
+The graphics pipeline can be divided into two large parts: the first transforms your 3D coordinates into 2D coordinates and the second part transforms the 2D coordinates into actual colored pixels.
+
+> [!NOTE]
+> coordinates are numbers that describe a position in space. e.g. 2D coordinates used 2 axes (x, y), 3D coordinates used 3 axes (x, y and z) where x is left/right, y is up/down and z is forward/backward 
+
+The graphic pipeline can be divided into several steps where each step requires the output of the previous step as its input. The GPU processing cores run small programs on the GPU for each step of the pipeline. These small programs are called **shaders**.
+
+> [!NOTE]
+> A **shader** is a small program that runs on the GPU to control -- how **coordinates** are transformed, how **pixels** are colored, how **lighting**, **textures**, and **shadows** appear.
+> shaders are written in special language: **GLSL** (OpenGL Shading Language), **HLSL** (for DirectX), **WGSL** (for WebGPU).
+>
+> **Main types of shaders:**
+>
+> Vertex Shader: Transforms coordinates positions.
+>
+> Geometry Shader: Create or modify geometry
+>
+> Fragment (Pixel) Shader: Computes the final color of each pixel (using lighting, texture, alpha, etc.).
+
+Below is an abstract representation of all the states of the graphics pipeline. *Note that the **blue sections** represent sections **where we can inject our own shaders.***
+
+![graphic pipeline](https://learnopengl.com/img/getting-started/pipeline.png)
+
+**As input** to the graphics pipeline **we pass in a list of three 3D coordinates** that should form a triangle in an array here called ***Vertex Data***; this vertex data is a **collection of vertices**. For simplicity's sake let's assume that each vertex consists of just a 3D position.
+
+The first part is *vertex shader*. The main purpose is to transform 3D coordinates into different 3D coordinates.
+
+The output of *vertex shader* is **optionally passed** to the *geometry shader*. It then generates a second triangle out of the given shape.
+
+The *shape assembly* take input of *all the vertices* from the *vertex shader* (or *geometry shader*) and then assembles all the point(s); in this case two triangles.
+
+The *rasterization* maps the resulting to the corresponding pixels on the final screen
+
+> [!NOTE]
+>  A **fragment** in OpenGL is all the data required for OpenGL to render a single pixel. 
+
+The *fragment shader* calculates the final color of a pixel, and this is usually the state where all the advanced OpenGL effects occur.
+
+After all the corresponding color values have been determined, the final object will then pass through one more stage that we call the *alpha test and blending stage*. 
+This stage checks the corresponding depth value of the fragment and uses those to check if the resulting fragment is in front or behind other objects and should be discarded accordingly. 
+The stage also checks for **alpha values** (alpha values define the opacity of an object) and **blends** the objects accordingly.
+
+> [!NOTE]
+> The **alpha value** represents a pixel's **transparency (or opacity)** -- how much you can see through it.
+>
+> **Numeric meaning**: 
+>
+> alpha 1.0 (255) is fully opaque mean the pixel completely covers what's behind it
+>
+> alpha 0.5 (128) is 50% transparent mean the pixel and background are blended
+>
+> alpha 0.0 (0) is fully transparent mean the pixel is invisible
+
+> [!NOTE]
+> **Blending** means **mixing color** of overlapping pixels -- usually a **foreground (source)** pixel and a **background (destination)** pixel -- based on their **alpha** values.
+
+In mordern OpenGL we are **required** to defined at least a **vertex** and **fragment** shader 
+**(there are no default vertex/fragment shaders on the GPU).**
 
