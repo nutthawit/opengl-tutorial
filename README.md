@@ -80,6 +80,9 @@ The graphics pipeline can be divided into two large parts: the first transforms 
 > [!NOTE]
 > coordinates are numbers that describe a position in space. e.g. 2D coordinates used 2 axes (x, y), 3D coordinates used 3 axes (x, y and z) where x is left/right, y is up/down and z is forward/backward 
 
+> [!WARNING]
+> OpenGL doesn't simply transform all your 3D coordinates to 2D pixels on your screen; OpenGL only processes 3D coordinates when they're in a specific range between -1.0 and 1.0 on all 3 axes (x, y and z).
+
 The graphic pipeline can be divided into several steps where each step requires the output of the previous step as its input. The GPU processing cores run small programs on the GPU for each step of the pipeline. These small programs are called **shaders**.
 
 > [!NOTE]
@@ -133,4 +136,53 @@ The stage also checks for **alpha values** (alpha values define the opacity of a
 
 In mordern OpenGL we are **required** to defined at least a **vertex** and **fragment** shader 
 **(there are no default vertex/fragment shaders on the GPU).**
+
+## VBO (Vertex Buffer Objects)
+
+VBO is data that lives on the GPU memory -- once uploaded.
+
+```c
+unsigned int VBO;
+glGenBuffers(1, &VBO);
+glBindBuffer(GL_ARRAY_BUFFER, VBO);
+glBufferData(GL_ARRAY_BUFFER, sizeof(vertices), vertices, GL_STATIC_DRAW);
+```
+
+What happens step-by-step:
+
+1. `glGenBuffers` — asks OpenGL (the driver) to create a new buffer object handle (just an ID stored on the CPU side).
+
+2. `glBindBuffer` — tells OpenGL that we’re going to work with this buffer.
+
+3. `glBufferData` — sends your vertex data from CPU memory → GPU memory.
+
+Once this happens, the actual vertex data resides in GPU VRAM (graphics memory).
+The CPU keeps only a reference (the buffer ID) — it no longer directly owns or controls the data.
+
+The reason behind using VBO is that we can send large batches of data (data is array of vertex, which will later refer to as **vertices**) all at once to the graphics card.
+Without VBO, we would have to send data one vertex at a time.
+Sending data to the graphics card from the CPU is slow.
+
+`GL_ARRAY_BUFFER` is one of many types of OpenGL buffer objects. OpenGL allows us to bind to serveral buffers at once as long as they have a **different buffer type**.
+We bind the newly created buffer to the `GL_ARRAY_BUFFER` target with the `glBindBuffer` function.
+
+`glBufferData` is a function that copy data to the GPU memory.
+Its first argument is the type of the buffer we want to **copy data into**.
+The second is size of the data (in byte).
+The third is the actual data we want to send.
+The forth parameter specifies how we waht the graphic card to manage the given data.
+
+- `GL_STREAM_DRAW`: the data is set only once and used by the GPU at most a few times.
+- `GL_STATICDRAW`: the data is set only once and used many times.
+- `GL_DYNAMIC_DRAW`: the data is changed a lot and used many times.
+
+## VAO (Vertex Array Object)
+
+VAO is a container that stores the state of vertex attribute configurations — basically, it remembers how your vertex data is laid out in GPU memory. It healps you organize and switch between different sets of vertex data.
+
+**Think of it like this**:
+
+    A **VAO** is like a "blueprint" that tells OpenGL:
+
+        "When I draw, use this vertex kbuffer, with there attributes, at these offsets."
 
