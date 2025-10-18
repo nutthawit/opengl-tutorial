@@ -17,6 +17,8 @@ add_library(glad STATIC src/glad.c)
 target_include_directories(glad PUBLIC include)
 
 add_executable(${PROJECT_NAME} apps/opengl-tutorial.cpp)
-
 target_link_libraries(${PROJECT_NAME} PRIVATE glad ${GLFW_LIBRARIES})
+
+add_executable(exer1 apps/exer1.cpp)
+target_link_libraries(exer1 PRIVATE glad ${GLFW_LIBRARIES})
 
