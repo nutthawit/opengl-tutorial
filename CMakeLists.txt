@@ -22,3 +22,5 @@ target_link_libraries(${PROJECT_NAME} PRIVATE glad ${GLFW_LIBRARIES})
 add_executable(exer1 apps/exer1.cpp)
 target_link_libraries(exer1 PRIVATE glad ${GLFW_LIBRARIES})
 
+add_executable(exer2 apps/exer2.cpp)
+target_link_libraries(exer2 PRIVATE glad ${GLFW_LIBRARIES})
