@@ -27,3 +27,6 @@ target_link_libraries(exer2 PRIVATE glad ${GLFW_LIBRARIES})
 
 add_executable(exer3 apps/exer3.cpp)
 target_link_libraries(exer3 PRIVATE glad ${GLFW_LIBRARIES})
+
+add_executable(shader apps/shader.cpp)
+target_link_libraries(shader PRIVATE glad ${GLFW_LIBRARIES})
